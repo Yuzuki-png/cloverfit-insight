@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloverFit Insight｜組織コンディション ダッシュボード</title>
+<style>
+:root{
+  --ink:#0B3B2B; --deep:#0F3D2E; --primary:#2C7A54; --accent:#3FA96F;
+  --mint:#E7F3EC; --mint2:#F1F8F3; --canvas:#F7FAF6; --line:#DDE7E0;
+  --amber:#B8791A; --amberBg:#FDF3E0; --rose:#B44E33; --roseBg:#FAEBE6;
+  --muted:#6B7C72; --white:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
+  background:var(--canvas); color:var(--ink); line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+
+/* header */
+header{background:var(--deep);color:#fff;padding:22px 0 0}
+.hd{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:13px}
+.leaf{width:38px;height:38px;flex:none}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:.02em;line-height:1.3}
+.brand p{font-size:12px;color:#9FCFB4;font-weight:600;margin-top:1px}
+.hmeta{text-align:right;font-size:12px;color:#A9D4BB;padding-top:4px}
+.hmeta b{color:#fff;font-weight:700}
+.demo{display:inline-block;background:#3FA96F;color:#04281B;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.06em;margin-bottom:5px}
+.tabs{max-width:1180px;margin:20px auto 0;padding:0 24px;display:flex;gap:6px}
+.tab{background:transparent;border:0;color:#8FC4A7;font-family:inherit;font-size:14px;font-weight:700;padding:11px 20px;border-radius:9px 9px 0 0;cursor:pointer;transition:.15s;border-bottom:3px solid transparent}
+.tab:hover{color:#D5EEE0}
+.tab.on{background:var(--canvas);color:var(--deep);border-bottom-color:var(--canvas)}
+
+/* notice */
+.notice{display:flex;gap:11px;align-items:flex-start;background:var(--mint2);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:10px;padding:13px 17px;margin:24px 0 26px;font-size:12.5px;color:#37544A}
+.notice b{color:var(--deep)}
+
+/* sections */
+section{margin-bottom:34px}
+.sh{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.sh h2{font-size:18px;font-weight:800;letter-spacing:.01em}
+.sh span{font-size:12px;color:var(--muted)}
+.sub{font-size:13px;color:var(--muted);margin-bottom:15px;max-width:820px}
+
+.card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:1.55fr 1fr}
+.g2e{grid-template-columns:1fr 1fr}
+
+/* kpi */
+.kpi{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.kpi.hl{background:var(--amberBg);border-color:#EFD9A9}
+.kpi .lb{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:5px}
+.kpi.hl .lb{color:var(--amber)}
+.kpi .vl{font-size:36px;font-weight:800;line-height:1.15;margin:7px 0 2px;letter-spacing:-.02em}
+.kpi.hl .vl{color:var(--amber)}
+.kpi .nt{font-size:11.5px;color:var(--muted)}
+.up{color:var(--primary);font-weight:800}
+.dn{color:var(--primary);font-weight:800}
+
+/* headline */
+.headline{background:linear-gradient(135deg,#0F3D2E,#1C5A41);color:#fff;border-radius:14px;padding:26px 30px;margin-bottom:26px}
+.headline .k{font-size:12px;font-weight:800;color:#7FC9A2;letter-spacing:.08em;margin-bottom:9px}
+.headline .t{font-size:23px;font-weight:800;line-height:1.5;letter-spacing:.01em}
+.headline .t em{font-style:normal;color:#FFD489;font-size:30px;padding:0 3px}
+.headline .d{font-size:12.5px;color:#A9D4BB;margin-top:11px}
+
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#425c50}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* quadrant cards */
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.q{border:1px solid var(--line);border-radius:11px;padding:13px 15px;background:var(--white)}
+.q.warn{background:var(--amberBg);border-color:#EFD9A9}
+.q .qn{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.01em}
+.q.warn .qn{color:var(--amber)}
+.q .qv{font-size:25px;font-weight:800;margin:3px 0 1px}
+.q.warn .qv{color:var(--amber)}
+.q .qd{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:700;padding:0 12px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #EDF3EE}
+tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px}
+.p-warn{background:var(--amberBg);color:var(--amber)}
+.p-ok{background:var(--mint);color:var(--primary)}
+.p-rose{background:var(--roseBg);color:var(--rose)}
+.mono{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* person */
+.ring{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.hrbox{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+.hr{background:var(--mint2);border:1px solid var(--line);border-radius:11px;padding:12px;text-align:center}
+.hr .l{font-size:11px;color:var(--muted);font-weight:700}
+.hr .v{font-size:26px;font-weight:800;line-height:1.2}
+.hr .u{font-size:10.5px;color:var(--muted)}
+.recbar{background:var(--amberBg);border:1px solid #EFD9A9;border-radius:11px;padding:11px 16px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.recbar span{font-size:12.5px;font-weight:700;color:var(--amber)}
+.recbar b{font-size:22px;font-weight:800;color:var(--amber)}
+.dots{display:flex;gap:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#DCE7DF;display:block}
+.dots i.f{background:var(--accent)}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #EDF3EE;font-size:13px}
+.srow:last-child{border-bottom:0}
+.act{background:var(--mint);border-radius:11px;padding:15px 17px;margin-top:16px}
+.act h4{font-size:12.5px;color:var(--primary);font-weight:800;margin-bottom:5px}
+.act p{font-size:13px;color:#2E4A3E}
+
+footer{border-top:1px solid var(--line);margin-top:44px;padding-top:20px;font-size:11.5px;color:var(--muted);line-height:1.8}
+.hide{display:none}
+@media(max-width:900px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g2,.g2e{grid-template-columns:1fr}
+  .headline .t{font-size:19px}
+  .headline .t em{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="brand">
+      <svg class="leaf" viewBox="0 0 100 100" aria-hidden="true">
+        <g fill="#5FBF8C">
+          <path d="M48 48C48 30 40 18 27 18 16 18 10 27 10 37c0 12 13 19 38 19z"/>
+          <path d="M52 48c0-18 8-30 21-30 11 0 17 9 17 19 0 12-13 19-38 19z" fill="#3FA96F"/>
+          <path d="M48 52c-18 0-30 8-30 21 0 11 9 17 19 17 12 0 19-13 19-38z" fill="#2C7A54"/>
+          <path d="M52 52c18 0 30 8 30 21 0 11-9 17-19 17-12 0-19-13-19-38z" fill="#8FD4AE"/>
+        </g>
+      </svg>
+      <div>
+        <h1>CloverFit Insight</h1>
+        <p>組織コンディション ダッシュボード</p>
+      </div>
+    </div>
+    <div class="hmeta">
+      <div class="demo">DEMO / ダミーデータ</div><br>
+      <b id="orgName">株式会社サンプル</b><br>
+      測定期間：2026年5月〜2026年8月／参加 <b id="hTotal">42</b> 名
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" data-t="org">経営者・人事ビュー</button>
+    <button class="tab" data-t="me">社員ビュー（個人）</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ========== ORG ========== -->
+<div id="v-org">
+
+  <div class="notice">
+    <span>🔒</span>
+    <div><b>プライバシー設計：</b>経営層・人事が閲覧できるのは<b>部署単位の集計と匿名IDのみ</b>です。氏名と紐づく個人結果は本人しか閲覧できません。健康情報は要配慮個人情報として、取扱規程に基づき管理されます。</div>
+  </div>
+
+  <div class="headline">
+    <div class="k">MAIN FINDING — 主観と客観の乖離</div>
+    <div class="t">「調子は問題ない」と回答した26名のうち、<br><em>9</em>名は身体の回復力が要注意域にありました。</div>
+    <div class="d">全参加者の21.4%。ストレスチェックや自己申告だけでは把握できない層です。</div>
+  </div>
+
+  <div class="grid g4" style="margin-bottom:26px">
+    <div class="kpi">
+      <div class="lb">平均 CloverFitスコア（客観）</div>
+      <div class="vl" id="k1">58.4</div>
+      <div class="nt"><span class="up">▲ +11.2</span> 初回 47.2 から</div>
+    </div>
+    <div class="kpi">
+      <div class="lb">平均 主観コンディション</div>
+      <div class="vl" id="k2">71.2</div>
+      <div class="nt"><span class="up">▲ +9.7</span> 初回 61.5 から</div>
+    </div>
+    <div class="kpi hl">
+      <div class="lb">⚠ 見えにくい過負荷ゾーン</div>
+      <div class="vl" id="k3">9<span style="font-size:17px;font-weight:700"> 名</span></div>
+      <div class="nt">主観◎ × 客観△ の該当者</div>
+    </div>
+    <div class="kpi">
+      <div class="lb">セッション参加率</div>
+      <div class="vl">91<span style="font-size:17px;font-weight:700"> %</span></div>
+      <div class="nt"><span class="up">▲ +13pt</span> 初回 78% から</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sh"><h2>乖離マップ</h2><span>主観コンディション × CloverFitスコア（客観）</span></div>
+    <p class="sub">横軸は本人の自己申告、縦軸は心拍回復から算出した客観値。<b>右下の象限</b>が「本人は元気だと思っているが、身体は回復しきれていない」層で、不調が表面化する前に手を打つべき対象です。</p>
+    <div class="grid g2">
+      <div class="card"><svg id="scatter" viewBox="0 0 660 470"></svg>
+        <div class="legend">
+          <span><i style="background:#2C7A54"></i>良好</span>
+          <span><i style="background:#D9A227"></i>見えにくい過負荷</span>
+          <span><i style="background:#B44E33"></i>自覚のある不調</span>
+          <span><i style="background:#7FA8C9"></i>回復途上</span>
+        </div>
+      </div>
+      <div>
+        <div class="qg">
+          <div class="q"><div class="qn">左上｜回復途上</div><div class="qv">6 名</div><div class="qd">身体は戻っているが自己評価が低い。声かけで改善しやすい層。</div></div>
+          <div class="q"><div class="qn">右上｜良好</div><div class="qv">17 名</div><div class="qd">主観・客観とも良好。現状維持でOK。</div></div>
+          <div class="q"><div class="qn">左下｜自覚のある不調</div><div class="qv">10 名</div><div class="qd">本人も自覚あり。すでに相談ルートに乗せやすい。</div></div>
+          <div class="q warn"><div class="qn">右下｜⚠ 見えにくい過負荷</div><div class="qv">9 名</div><div class="qd">最優先。本人も上司も気づけない。ここを名指しできるのがCloverFitの独自価値。</div></div>
+        </div>
+        <div class="card" style="margin-top:16px;padding:17px 19px">
+          <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:6px">この画面の使い方</div>
+          <div style="font-size:12.5px;color:#3D5A4D;line-height:1.75">右下の人数が<b>翌月に減っているか</b>を追うのが、健康施策のいちばん確実なKPIになります。「実施した」ではなく「状態が変わった」で語れます。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>3ヶ月の推移</h2><span>客観スコア・主観スコア・過負荷ゾーン人数</span></div>
+    <p class="sub">客観スコアが先に動き、主観の改善が後から追いつくのが典型的なパターンです。過負荷ゾーンの人数は12名→5名に減少しました。</p>
+    <div class="card"><svg id="trend" viewBox="0 0 1080 340"></svg>
+      <div class="legend">
+        <span><i style="background:#2C7A54"></i>CloverFitスコア（客観）</span>
+        <span><i style="background:#8FD4AE"></i>主観コンディション</span>
+        <span><i style="background:#D9A227;border-radius:2px"></i>見えにくい過負荷ゾーン人数</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>部署別コンディション</h2><span>平均値（n=42）</span></div>
+    <p class="sub">カスタマーサクセスの乖離が最も大きく（+24.9）、営業部・開発部も +17 前後開いています。負荷のかかり方が構造的である可能性が高く、施策より先に業務設計を見るべき箇所です。一方、管理部・経営企画は乖離が小さく、自己認識と身体の状態が一致しています。</p>
+    <div class="card"><svg id="dept" viewBox="0 0 1080 300"></svg>
+      <div class="legend">
+        <span><i style="background:#2C7A54"></i>CloverFitスコア（客観）</span>
+        <span><i style="background:#8FD4AE"></i>主観コンディション</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>要フォロー対象（匿名）</h2><span>右下象限の該当者 9 名</span></div>
+    <p class="sub">氏名は表示されません。人事は部署単位の傾向把握に使い、個別対応は本人へのレポート返却と、希望者への産業医・専門家面談の案内で行います。</p>
+    <div class="card" style="padding:22px 10px 10px">
+      <table>
+        <thead><tr><th style="padding-left:14px">ID</th><th>部署</th><th>主観</th><th>客観</th><th>乖離幅</th><th>心拍回復</th><th>推奨アクション</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    ※ 本画面はデモ用のダミーデータです。実際の数値ではありません。<br>
+    ※ CloverFitスコアは医療的診断ではなく、心身コンディションを把握するための目安です。体調に不安がある場合は医師・専門家にご相談ください。<br>
+    ※ 健康情報は要配慮個人情報にあたります。導入時に取扱規程を整備し、本人同意のうえで運用します。
+  </footer>
+</div>
+
+<!-- ========== ME ========== -->
+<div id="v-me" class="hide">
+  <div class="notice"><span>👤</span><div>この画面は<b>本人だけが閲覧できる個人レポート</b>です。会社側からは、この内容を氏名付きで見ることはできません。</div></div>
+
+  <div class="grid g2e" style="margin-bottom:16px">
+    <div class="card">
+      <div class="sh" style="margin-bottom:14px"><h2 style="font-size:16px">今回のコンディション</h2></div>
+      <div class="ring">
+        <svg id="gauge" viewBox="0 0 200 200" style="width:190px;flex:none"></svg>
+        <div style="flex:1;min-width:180px">
+          <div style="font-size:12px;color:var(--muted);font-weight:700">山田 太郎 さん／営業部</div>
+          <div style="font-size:15px;font-weight:800;margin:7px 0 6px;color:var(--primary)">良好なコンディションです</div>
+          <div style="font-size:12.5px;color:#456;line-height:1.8">前回から<b class="up">+2ポイント</b>。心拍の戻りが安定してきています。この調子で継続していきましょう。</div>
+        </div>
+      </div>
+      <div class="hrbox">
+        <div class="hr"><div class="l">安静時</div><div class="v">70</div><div class="u">bpm</div></div>
+        <div class="hr"><div class="l">運動後 最大</div><div class="v">150</div><div class="u">bpm</div></div>
+        <div class="hr"><div class="l">1分後 回復</div><div class="v">120</div><div class="u">bpm</div></div>
+      </div>
+      <div class="recbar"><span>回復値（最大 − 1分後）</span><b>30 bpm</b></div>
+    </div>
+
+    <div class="card">
+      <div class="sh" style="margin-bottom:14px"><h2 style="font-size:16px">心拍の戻り方</h2></div>
+      <svg id="hrcurve" viewBox="0 0 520 300"></svg>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">運動直後から1分間でどれだけ心拍が下がるかが、自律神経の切り替えの目安になります。</div>
+    </div>
+  </div>
+
+  <div class="grid g2e">
+    <div class="card">
+      <div class="sh" style="margin-bottom:12px"><h2 style="font-size:16px">主観コンディション</h2><span>今日の自己評価</span></div>
+      <div id="subjRows"></div>
+      <div class="act">
+        <h4>次回おすすめアクション</h4>
+        <p>睡眠の質の自己評価が低めです。就寝90分前の入浴と、就寝前のスマートフォン使用を控えることから試してみてください。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sh" style="margin-bottom:12px"><h2 style="font-size:16px">スコアの推移</h2><span>全6回</span></div>
+      <svg id="hist" viewBox="0 0 520 300"></svg>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">6回のセッションで <b class="up">48 → 60（+12ポイント）</b>。継続によって回復力が上がっています。</div>
+    </div>
+  </div>
+
+  <footer>
+    ※ 本画面はデモ用のダミーデータです。<br>
+    ※ CloverFitスコアは医療的診断ではなく、心身コンディションを把握するための目安です。体調に不安がある場合は医師・専門家にご相談ください。
+  </footer>
+</div>
+
+</div>
+
+<script>
+const DATA = {"org": {"name": "株式会社サンプル（デモデータ）", "total": 42}, "members": [{"id": "営業-01", "dept": "営業部", "obj": 30.6, "subj": 67.6, "zone": "hidden", "rest": 69, "peak": 142, "after": 113, "rec": 29}, {"id": "営業-02", "dept": "営業部", "obj": 21.8, "subj": 64.9, "zone": "hidden", "rest": 68, "peak": 159, "after": 137, "rec": 22}, {"id": "営業-03", "dept": "営業部", "obj": 42.1, "subj": 72.1, "zone": "hidden", "rest": 76, "peak": 156, "after": 124, "rec": 32}, {"id": "営業-04", "dept": "営業部", "obj": 42.5, "subj": 70.7, "zone": "hidden", "rest": 69, "peak": 146, "after": 113, "rec": 33}, {"id": "営業-05", "dept": "営業部", "obj": 40.3, "subj": 48.3, "zone": "aware", "rest": 76, "peak": 142, "after": 109, "rec": 33}, {"id": "営業-06", "dept": "営業部", "obj": 26.1, "subj": 43.5, "zone": "aware", "rest": 62, "peak": 167, "after": 144, "rec": 23}, {"id": "営業-07", "dept": "営業部", "obj": 38.0, "subj": 30.4, "zone": "aware", "rest": 76, "peak": 158, "after": 126, "rec": 32}, {"id": "営業-08", "dept": "営業部", "obj": 46.3, "subj": 56.6, "zone": "aware", "rest": 78, "peak": 142, "after": 110, "rec": 32}, {"id": "営業-09", "dept": "営業部", "obj": 66.4, "subj": 78.5, "zone": "good", "rest": 79, "peak": 160, "after": 119, "rec": 41}, {"id": "営業-10", "dept": "営業部", "obj": 68.0, "subj": 73.7, "zone": "good", "rest": 78, "peak": 151, "after": 109, "rec": 42}, {"id": "営業-11", "dept": "営業部", "obj": 67.5, "subj": 86.4, "zone": "good", "rest": 82, "peak": 160, "after": 116, "rec": 44}, {"id": "営業-12", "dept": "営業部", "obj": 53.2, "subj": 53.3, "zone": "under", "rest": 70, "peak": 138, "after": 104, "rec": 34}, {"id": "開発-01", "dept": "開発部", "obj": 18.9, "subj": 82.7, "zone": "hidden", "rest": 64, "peak": 143, "after": 119, "rec": 24}, {"id": "開発-02", "dept": "開発部", "obj": 45.3, "subj": 75.9, "zone": "hidden", "rest": 74, "peak": 163, "after": 131, "rec": 32}, {"id": "開発-03", "dept": "開発部", "obj": 29.2, "subj": 41.5, "zone": "aware", "rest": 78, "peak": 150, "after": 123, "rec": 27}, {"id": "開発-04", "dept": "開発部", "obj": 46.1, "subj": 49.0, "zone": "aware", "rest": 61, "peak": 158, "after": 125, "rec": 33}, {"id": "開発-05", "dept": "開発部", "obj": 53.5, "subj": 74.9, "zone": "good", "rest": 75, "peak": 154, "after": 116, "rec": 38}, {"id": "開発-06", "dept": "開発部", "obj": 55.5, "subj": 69.4, "zone": "good", "rest": 79, "peak": 157, "after": 121, "rec": 36}, {"id": "開発-07", "dept": "開発部", "obj": 61.7, "subj": 89.9, "zone": "good", "rest": 69, "peak": 163, "after": 121, "rec": 42}, {"id": "開発-08", "dept": "開発部", "obj": 62.8, "subj": 78.0, "zone": "good", "rest": 78, "peak": 157, "after": 117, "rec": 40}, {"id": "開発-09", "dept": "開発部", "obj": 63.8, "subj": 87.7, "zone": "good", "rest": 69, "peak": 148, "after": 106, "rec": 42}, {"id": "開発-10", "dept": "開発部", "obj": 79.0, "subj": 39.3, "zone": "under", "rest": 67, "peak": 138, "after": 90, "rec": 48}, {"id": "カス-01", "dept": "カスタマーサクセス", "obj": 20.5, "subj": 64.7, "zone": "hidden", "rest": 67, "peak": 149, "after": 126, "rec": 23}, {"id": "カス-02", "dept": "カスタマーサクセス", "obj": 27.3, "subj": 83.4, "zone": "hidden", "rest": 69, "peak": 144, "after": 119, "rec": 25}, {"id": "カス-03", "dept": "カスタマーサクセス", "obj": 19.8, "subj": 88.0, "zone": "hidden", "rest": 60, "peak": 145, "after": 124, "rec": 21}, {"id": "カス-04", "dept": "カスタマーサクセス", "obj": 33.6, "subj": 43.2, "zone": "aware", "rest": 71, "peak": 146, "after": 118, "rec": 28}, {"id": "カス-05", "dept": "カスタマーサクセス", "obj": 44.6, "subj": 28.9, "zone": "aware", "rest": 77, "peak": 151, "after": 117, "rec": 34}, {"id": "カス-06", "dept": "カスタマーサクセス", "obj": 60.7, "subj": 78.6, "zone": "good", "rest": 75, "peak": 144, "after": 106, "rec": 38}, {"id": "カス-07", "dept": "カスタマーサクセス", "obj": 53.0, "subj": 75.6, "zone": "good", "rest": 81, "peak": 141, "after": 106, "rec": 35}, {"id": "カス-08", "dept": "カスタマーサクセス", "obj": 55.6, "subj": 52.0, "zone": "under", "rest": 61, "peak": 148, "after": 109, "rec": 39}, {"id": "管理-01", "dept": "管理部", "obj": 35.7, "subj": 50.7, "zone": "aware", "rest": 65, "peak": 157, "after": 127, "rec": 30}, {"id": "管理-02", "dept": "管理部", "obj": 73.8, "subj": 88.1, "zone": "good", "rest": 61, "peak": 149, "after": 103, "rec": 46}, {"id": "管理-03", "dept": "管理部", "obj": 65.9, "subj": 75.9, "zone": "good", "rest": 73, "peak": 166, "after": 127, "rec": 39}, {"id": "管理-04", "dept": "管理部", "obj": 62.4, "subj": 69.9, "zone": "good", "rest": 60, "peak": 143, "after": 105, "rec": 38}, {"id": "管理-05", "dept": "管理部", "obj": 82.6, "subj": 67.1, "zone": "good", "rest": 64, "peak": 145, "after": 97, "rec": 48}, {"id": "管理-06", "dept": "管理部", "obj": 79.7, "subj": 44.8, "zone": "under", "rest": 71, "peak": 142, "after": 94, "rec": 48}, {"id": "管理-07", "dept": "管理部", "obj": 63.7, "subj": 48.1, "zone": "under", "rest": 70, "peak": 156, "after": 117, "rec": 39}, {"id": "経営-01", "dept": "経営企画", "obj": 36.8, "subj": 44.6, "zone": "aware", "rest": 81, "peak": 149, "after": 117, "rec": 32}, {"id": "経営-02", "dept": "経営企画", "obj": 57.9, "subj": 69.7, "zone": "good", "rest": 64, "peak": 142, "after": 103, "rec": 39}, {"id": "経営-03", "dept": "経営企画", "obj": 73.2, "subj": 89.9, "zone": "good", "rest": 67, "peak": 152, "after": 110, "rec": 42}, {"id": "経営-04", "dept": "経営企画", "obj": 70.0, "subj": 86.9, "zone": "good", "rest": 59, "peak": 148, "after": 104, "rec": 44}, {"id": "経営-05", "dept": "経営企画", "obj": 75.4, "subj": 56.7, "zone": "under", "rest": 66, "peak": 163, "after": 120, "rec": 43}], "depts": [{"name": "営業部", "n": 12, "obj": 45.2, "subj": 62.2, "hidden": 4}, {"name": "開発部", "n": 10, "obj": 51.6, "subj": 68.8, "hidden": 2}, {"name": "カスタマーサクセス", "n": 8, "obj": 39.4, "subj": 64.3, "hidden": 3}, {"name": "管理部", "n": 7, "obj": 66.3, "subj": 63.5, "hidden": 0}, {"name": "経営企画", "n": 5, "obj": 62.7, "subj": 69.6, "hidden": 0}], "trend": [{"label": "初回", "obj": 47.2, "subj": 61.5, "hidden": 12, "rate": 78}, {"label": "1ヶ月", "obj": 50.1, "subj": 62.8, "hidden": 11, "rate": 83}, {"label": "2ヶ月", "obj": 52.8, "subj": 64.0, "hidden": 9, "rate": 88}, {"label": "3ヶ月", "obj": 58.4, "subj": 71.2, "hidden": 5, "rate": 91}], "person": {"name": "山田 太郎", "dept": "営業部", "score": 60, "rest": 70, "peak": 150, "after": 120, "rec": 30, "subjective": {"疲労感": 4, "ストレス感": 3, "集中力": 4, "睡眠の質": 2}, "history": [{"label": "第1回", "score": 48, "rec": 24}, {"label": "第2回", "score": 51, "rec": 25}, {"label": "第3回", "score": 54, "rec": 27}, {"label": "第4回", "score": 56, "rec": 28}, {"label": "第5回", "score": 58, "rec": 29}, {"label": "第6回", "score": 60, "rec": 30}]}};
+
+const C = {ink:'#0B3B2B',primary:'#2C7A54',accent:'#3FA96F',light:'#8FD4AE',
+  amber:'#D9A227',rose:'#B44E33',blue:'#7FA8C9',line:'#DDE7E0',muted:'#6B7C72'};
+const ZC = {good:C.primary, hidden:C.amber, aware:C.rose, under:C.blue};
+const NS='http://www.w3.org/2000/svg';
+
+function el(tag, attrs, text){
+  const e=document.createElementNS(NS,tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(text!=null) e.textContent=text;
+  return e;
+}
+function txt(x,y,s,o={}){
+  return el('text',Object.assign({x,y,'font-size':o.size||12,fill:o.fill||C.muted,
+    'text-anchor':o.anchor||'start','font-weight':o.weight||600,
+    'font-family':'-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif'},o.extra||{}),s);
+}
+
+/* ---------- scatter ---------- */
+(function(){
+  const s=document.getElementById('scatter');
+  const W=660,H=470,pl=58,pr=22,pt=26,pb=52;
+  const px=v=>pl+(v/100)*(W-pl-pr);
+  const py=v=>H-pb-(v/100)*(H-pt-pb);
+
+  // quadrant background: bottom-right highlighted
+  s.appendChild(el('rect',{x:px(60),y:py(50),width:px(100)-px(60),height:py(0)-py(50),fill:'#FDF3E0'}));
+  s.appendChild(el('rect',{x:px(60),y:py(100),width:px(100)-px(60),height:py(50)-py(100),fill:'#F1F8F3'}));
+
+  // grid
+  for(let v=0;v<=100;v+=25){
+    s.appendChild(el('line',{x1:pl,y1:py(v),x2:W-pr,y2:py(v),stroke:C.line,'stroke-width':1}));
+    s.appendChild(txt(pl-9,py(v)+4,v,{anchor:'end',size:10.5}));
+    s.appendChild(el('line',{x1:px(v),y1:pt,x2:px(v),y2:H-pb,stroke:C.line,'stroke-width':1}));
+    s.appendChild(txt(px(v),H-pb+18,v,{anchor:'middle',size:10.5}));
+  }
+  // threshold lines
+  s.appendChild(el('line',{x1:px(60),y1:pt,x2:px(60),y2:H-pb,stroke:'#9FB5A8','stroke-width':1.5,'stroke-dasharray':'5 4'}));
+  s.appendChild(el('line',{x1:pl,y1:py(50),x2:W-pr,y2:py(50),stroke:'#9FB5A8','stroke-width':1.5,'stroke-dasharray':'5 4'}));
+
+  // quadrant labels
+  s.appendChild(txt(px(99),py(97),'良好',{anchor:'end',size:11.5,fill:C.primary,weight:800}));
+  s.appendChild(txt(px(99),py(4),'⚠ 見えにくい過負荷',{anchor:'end',size:11.5,fill:'#B8791A',weight:800}));
+  s.appendChild(txt(px(1),py(4),'自覚のある不調',{size:11.5,fill:C.rose,weight:800}));
+  s.appendChild(txt(px(1),py(97),'回復途上',{size:11.5,fill:'#5E86A5',weight:800}));
+
+  // points
+  DATA.members.forEach(m=>{
+    const c=el('circle',{cx:px(m.subj),cy:py(m.obj),r:m.zone==='hidden'?7:5.5,
+      fill:ZC[m.zone],opacity:m.zone==='hidden'?0.95:0.72});
+    if(m.zone==='hidden') c.setAttribute('stroke','#fff'), c.setAttribute('stroke-width','1.5');
+    c.appendChild(el('title',{},`${m.id}／${m.dept}　主観${m.subj} / 客観${m.obj}`));
+    s.appendChild(c);
+  });
+
+  // axis labels
+  s.appendChild(txt(W/2,H-10,'主観コンディション（自己申告）→',{anchor:'middle',size:12,fill:'#42604F',weight:700}));
+  const yl=txt(16,H/2,'CloverFitスコア（客観）→',{anchor:'middle',size:12,fill:'#42604F',weight:700});
+  yl.setAttribute('transform',`rotate(-90 16 ${H/2})`);
+  s.appendChild(yl);
+})();
+
+/* ---------- trend ---------- */
+(function(){
+  const s=document.getElementById('trend');
+  const W=1080,H=340,pl=62,pr=62,pt=26,pb=54;
+  const T=DATA.trend, n=T.length;
+  const x=i=>pl+(i/(n-1))*(W-pl-pr);
+  const y=v=>H-pb-(v/100)*(H-pt-pb);
+
+  for(let v=0;v<=100;v+=25){
+    s.appendChild(el('line',{x1:pl,y1:y(v),x2:W-pr,y2:y(v),stroke:C.line}));
+    s.appendChild(txt(pl-10,y(v)+4,v,{anchor:'end',size:11}));
+  }
+  // bars = hidden count (right axis, max 16)
+  const bw=34;
+  T.forEach((d,i)=>{
+    const h=(d.hidden/16)*(H-pt-pb);
+    s.appendChild(el('rect',{x:x(i)-bw/2,y:H-pb-h,width:bw,height:h,fill:'#D9A227',opacity:.28,rx:5}));
+    s.appendChild(txt(x(i),H-pb-11,d.hidden+'名',{anchor:'middle',size:11.5,fill:'#946012',weight:800}));
+  });
+  // lines
+  const mk=(key,color,w)=>{
+    let dd='';
+    T.forEach((d,i)=>{ dd+=(i?' L':'M')+x(i)+' '+y(d[key]); });
+    s.appendChild(el('path',{d:dd,fill:'none',stroke:color,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round'}));
+    T.forEach((d,i)=>{
+      s.appendChild(el('circle',{cx:x(i),cy:y(d[key]),r:6,fill:'#fff',stroke:color,'stroke-width':3}));
+      s.appendChild(txt(x(i),y(d[key])-15,d[key].toFixed(1),{anchor:'middle',size:12,fill:color,weight:800}));
+    });
+  };
+  mk('subj',C.light,3);
+  mk('obj',C.primary,3.5);
+  T.forEach((d,i)=> s.appendChild(txt(x(i),H-pb+24,d.label,{anchor:'middle',size:12.5,fill:'#42604F',weight:700})));
+  s.appendChild(txt(W-pr+10,y(100)+4,'16名',{size:10.5,fill:'#B8791A'}));
+  s.appendChild(txt(W-pr+10,H-pb+4,'0名',{size:10.5,fill:'#B8791A'}));
+})();
+
+/* ---------- dept ---------- */
+(function(){
+  const s=document.getElementById('dept');
+  const W=1080,H=300,pl=150,pr=110,pt=14,pb=26;
+  const D=DATA.depts, rowH=(H-pt-pb)/D.length;
+  const x=v=>pl+(v/100)*(W-pl-pr);
+  for(let v=0;v<=100;v+=25){
+    s.appendChild(el('line',{x1:x(v),y1:pt,x2:x(v),y2:H-pb,stroke:C.line}));
+    s.appendChild(txt(x(v),H-pb+17,v,{anchor:'middle',size:10.5}));
+  }
+  D.forEach((d,i)=>{
+    const cy=pt+rowH*i+rowH/2, bh=13;
+    s.appendChild(txt(pl-14,cy-2,d.name,{anchor:'end',size:13,fill:C.ink,weight:700}));
+    s.appendChild(txt(pl-14,cy+14,`${d.n}名`,{anchor:'end',size:10.5}));
+    s.appendChild(el('rect',{x:pl,y:cy-bh-3,width:x(d.obj)-pl,height:bh,fill:C.primary,rx:3}));
+    s.appendChild(el('rect',{x:pl,y:cy+3,width:x(d.subj)-pl,height:bh,fill:C.light,rx:3}));
+    s.appendChild(txt(x(d.obj)+7,cy+6,d.obj.toFixed(1),{size:12,fill:C.primary,weight:800}));
+    s.appendChild(txt(x(d.subj)+7,cy+15,d.subj.toFixed(1),{size:11,fill:'#5E9E7B',weight:700}));
+    const gap=(d.subj-d.obj).toFixed(1);
+    if(d.subj-d.obj>15){
+      s.appendChild(txt(W-pr+22,cy+4,`乖離 +${gap}`,{size:11.5,fill:'#B8791A',weight:800}));
+    }
+  });
+})();
+
+/* ---------- table ---------- */
+(function(){
+  const tb=document.getElementById('tbody');
+  DATA.members.filter(m=>m.zone==='hidden')
+    .sort((a,b)=>(b.subj-b.obj)-(a.subj-a.obj))
+    .forEach(m=>{
+      const gap=(m.subj-m.obj).toFixed(1);
+      const act = m.rec<24 ? '産業医面談の案内を推奨' : (m.rec<28?'業務量の確認・上長との1on1':'経過観察／次回再測定');
+      const pc  = m.rec<24 ? 'p-rose' : 'p-warn';
+      tb.insertAdjacentHTML('beforeend',
+        `<tr><td style="padding-left:14px" class="mono">${m.id}</td><td>${m.dept}</td>
+         <td class="mono">${m.subj.toFixed(1)}</td><td class="mono">${m.obj.toFixed(1)}</td>
+         <td class="mono" style="color:#B8791A">+${gap}</td>
+         <td class="mono">${m.rec} bpm</td>
+         <td><span class="pill ${pc}">${act}</span></td></tr>`);
+    });
+})();
+
+/* ---------- gauge ---------- */
+(function(){
+  const s=document.getElementById('gauge'), P=DATA.person;
+  const cx=100,cy=100,r=76, start=-215, end=35, sweep=end-start;
+  const pol=(a)=>[cx+r*Math.cos(a*Math.PI/180), cy+r*Math.sin(a*Math.PI/180)];
+  const arc=(a1,a2,color,w)=>{
+    const [x1,y1]=pol(a1),[x2,y2]=pol(a2);
+    return el('path',{d:`M${x1} ${y1} A${r} ${r} 0 ${a2-a1>180?1:0} 1 ${x2} ${y2}`,
+      fill:'none',stroke:color,'stroke-width':w,'stroke-linecap':'round'});
+  };
+  s.appendChild(arc(start,end,'#E3EFE7',15));
+  s.appendChild(arc(start,start+sweep*(P.score/100),C.accent,15));
+  s.appendChild(txt(cx,cy-14,'SCORE',{anchor:'middle',size:11,fill:C.muted,extra:{'letter-spacing':'.16em'}}));
+  s.appendChild(txt(cx,cy+26,P.score,{anchor:'middle',size:52,fill:C.ink,weight:800}));
+  s.appendChild(txt(cx,cy+48,'Good',{anchor:'middle',size:13,fill:C.primary,weight:700}));
+})();
+
+/* ---------- hr curve ---------- */
+(function(){
+  const s=document.getElementById('hrcurve'), P=DATA.person;
+  const W=520,H=300,pl=52,pr=26,pt=26,pb=52;
+  const pts=[{l:'運動前',v:P.rest},{l:'運動直後',v:P.peak},{l:'1分後',v:P.after}];
+  const x=i=>pl+(i/(pts.length-1))*(W-pl-pr);
+  const y=v=>H-pb-((v-40)/140)*(H-pt-pb);
+  [60,100,140,180].forEach(v=>{
+    s.appendChild(el('line',{x1:pl,y1:y(v),x2:W-pr,y2:y(v),stroke:C.line}));
+    s.appendChild(txt(pl-9,y(v)+4,v,{anchor:'end',size:10.5}));
+  });
+  let d='';
+  pts.forEach((p,i)=> d+=(i?' L':'M')+x(i)+' '+y(p.v));
+  s.appendChild(el('path',{d,fill:'none',stroke:C.primary,'stroke-width':3,'stroke-linejoin':'round'}));
+  // recovery marker
+  s.appendChild(el('line',{x1:x(2),y1:y(P.peak),x2:x(2),y2:y(P.after),stroke:'#D9A227','stroke-width':2,'stroke-dasharray':'4 3'}));
+  s.appendChild(txt(x(2)-10,(y(P.peak)+y(P.after))/2,'回復 30bpm',{anchor:'end',size:11.5,fill:'#B8791A',weight:800}));
+  pts.forEach((p,i)=>{
+    s.appendChild(el('circle',{cx:x(i),cy:y(p.v),r:6,fill:'#fff',stroke:C.primary,'stroke-width':3}));
+    s.appendChild(txt(x(i),y(p.v)-14,p.v,{anchor:'middle',size:13,fill:C.ink,weight:800}));
+    s.appendChild(txt(x(i),H-pb+22,p.l,{anchor:'middle',size:12,fill:'#42604F',weight:700}));
+  });
+})();
+
+/* ---------- subjective rows ---------- */
+(function(){
+  const c=document.getElementById('subjRows'), S=DATA.person.subjective;
+  for(const k in S){
+    let dots='';
+    for(let i=1;i<=5;i++) dots+=`<i class="${i<=S[k]?'f':''}"></i>`;
+    c.insertAdjacentHTML('beforeend',
+      `<div class="srow"><span style="font-weight:700">${k}</span><span class="dots">${dots}</span></div>`);
+  }
+})();
+
+/* ---------- history ---------- */
+(function(){
+  const s=document.getElementById('hist'), Hh=DATA.person.history;
+  const W=520,H=300,pl=46,pr=22,pt=26,pb=48;
+  const x=i=>pl+(i/(Hh.length-1))*(W-pl-pr);
+  const y=v=>H-pb-((v-30)/60)*(H-pt-pb);
+  [30,45,60,75,90].forEach(v=>{
+    s.appendChild(el('line',{x1:pl,y1:y(v),x2:W-pr,y2:y(v),stroke:C.line}));
+    s.appendChild(txt(pl-9,y(v)+4,v,{anchor:'end',size:10.5}));
+  });
+  let d='',a=`M${pl} ${H-pb}`;
+  Hh.forEach((p,i)=>{ d+=(i?' L':'M')+x(i)+' '+y(p.score); a+=` L${x(i)} ${y(p.score)}`; });
+  a+=` L${x(Hh.length-1)} ${H-pb} Z`;
+  s.appendChild(el('path',{d:a,fill:C.accent,opacity:.12}));
+  s.appendChild(el('path',{d,fill:'none',stroke:C.primary,'stroke-width':3,'stroke-linejoin':'round'}));
+  Hh.forEach((p,i)=>{
+    s.appendChild(el('circle',{cx:x(i),cy:y(p.score),r:5,fill:'#fff',stroke:C.primary,'stroke-width':2.5}));
+    s.appendChild(txt(x(i),y(p.score)-13,p.score,{anchor:'middle',size:11.5,fill:C.ink,weight:800}));
+    s.appendChild(txt(x(i),H-pb+21,p.label,{anchor:'middle',size:11,fill:'#42604F',weight:700}));
+  });
+})();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(o=>o.classList.remove('on'));
+    b.classList.add('on');
+    const t=b.dataset.t;
+    document.getElementById('v-org').classList.toggle('hide',t!=='org');
+    document.getElementById('v-me').classList.toggle('hide',t!=='me');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+document.getElementById('hTotal').textContent=DATA.members.length;
+</script>
+</body>
+</html>
